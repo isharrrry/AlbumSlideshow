@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useEffect, useRef, useCallback, useMemo, useState } from 'react';
 import {
   View,
   StyleSheet,
@@ -7,8 +7,10 @@ import {
   StatusBar,
   Platform,
   Text,
+  TouchableOpacity,
 } from 'react-native';
 import { useMediaScanner } from '../../hooks/useMediaScanner';
+import { useWebMediaScanner } from '../../hooks/useWebMediaScanner';
 import { useSlideshow } from '../../hooks/useSlideshow';
 import { useKeepAwake } from '../../hooks/useKeepAwake';
 import { useOrientation } from '../../hooks/useOrientation';
@@ -23,6 +25,7 @@ import { ClockDisplay } from '../../components/ClockDisplay';
 import { BorderOverlay } from '../../components/BorderOverlay';
 import { BorderColorParser } from '../../services/BorderColorParser';
 import { getResizeMode } from '../../utils/resizeMode';
+import { MediaItem } from '../../types/media';
 
 const LONG_PRESS_DURATION = 2000;
 
@@ -30,31 +33,65 @@ interface SlideshowScreenProps {
   onOpenSettings?: () => void;
 }
 
-function WebWelcomeScreen({ onOpenSettings }: SlideshowScreenProps) {
+function WebFileSelectScreen({
+  onOpenSettings,
+  onFilesSelected,
+}: SlideshowScreenProps & { onFilesSelected: (items: MediaItem[]) => void }) {
+  const { selectFiles, selectFolder } = useWebMediaScanner();
+  const [scanning, setScanning] = useState(false);
+
+  const handleSelectFolder = useCallback(async () => {
+    setScanning(true);
+    const items = await selectFolder();
+    if (items.length > 0) onFilesSelected(items);
+    setScanning(false);
+  }, [selectFolder, onFilesSelected]);
+
+  const handleSelectFiles = useCallback(async () => {
+    setScanning(true);
+    const items = await selectFiles();
+    if (items.length > 0) onFilesSelected(items);
+    setScanning(false);
+  }, [selectFiles, onFilesSelected]);
+
+  if (scanning) {
+    return (
+      <View style={webStyles.container}>
+        <Text style={webStyles.icon}>📂</Text>
+        <Text style={webStyles.title}>正在加载文件...</Text>
+        <Text style={webStyles.hint}>请在弹出的文件选择窗口中选取图片或视频</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={webStyles.container}>
       <Text style={webStyles.icon}>📷</Text>
-      <Text style={webStyles.title}>相册轮播预览</Text>
+      <Text style={webStyles.title}>相册轮播</Text>
       <Text style={webStyles.subtitle}>
-        此 Web 端仅用于 UI 预览。{'\n'}
-        请在 Android 设备上使用 Expo Go 或 APK 安装以获得完整功能。
+        选择本地图片或视频，即可开始轮播
       </Text>
       <Text style={webStyles.feature}>
-        完整功能包括：{'\n'}
-        • 相册自动扫描与轮播{'\n'}
-        • 视频自动播放{'\n'}
-        • 环境光传感器亮度调节{'\n'}
-        • 屏幕方向锁定{'\n'}
-        • 按小时边框颜色变化
+        支持的格式：{'\n'}
+        • 图片：JPG / PNG / GIF / BMP / WebP / HEIC{'\n'}
+        • 视频：MP4 / MOV / AVI / MKV / WebM
       </Text>
-      <View style={webStyles.buttonRow}>
-        <Text
-          style={webStyles.button}
-          onPress={() => onOpenSettings?.()}
-        >
-          查看设置界面
+      <View style={webStyles.buttonCol}>
+        <Text style={webStyles.primaryButton} onPress={handleSelectFolder}>
+          选择本地文件夹
         </Text>
+        <Text style={webStyles.primaryButton} onPress={handleSelectFiles}>
+          手动选择文件
+        </Text>
+        {onOpenSettings ? (
+          <Text style={webStyles.secondaryButton} onPress={() => onOpenSettings()}>
+            设置
+          </Text>
+        ) : null}
       </View>
+      <Text style={webStyles.hint}>
+        提示：也可在 Android 设备上使用 Expo Go 扫描相册获得完整体验
+      </Text>
     </View>
   );
 }
@@ -68,26 +105,42 @@ const webStyles = StyleSheet.create({
     padding: 32,
   },
   icon: { fontSize: 48, marginBottom: 16 },
-  title: { color: '#FFFFFF', fontSize: 22, fontWeight: '700', marginBottom: 12 },
-  subtitle: { color: '#AAAAAA', fontSize: 14, textAlign: 'center', marginBottom: 24, lineHeight: 20 },
-  feature: { color: '#777777', fontSize: 13, textAlign: 'center', lineHeight: 22, marginBottom: 32 },
-  buttonRow: { flexDirection: 'row', gap: 16 },
-  button: {
-    color: '#4A90D9',
+  title: { color: '#FFFFFF', fontSize: 24, fontWeight: '700', marginBottom: 12 },
+  subtitle: { color: '#CCCCCC', fontSize: 15, textAlign: 'center', marginBottom: 24, lineHeight: 22 },
+  feature: { color: '#888888', fontSize: 13, textAlign: 'center', lineHeight: 22, marginBottom: 32 },
+  buttonCol: { alignItems: 'center', gap: 12, marginBottom: 32 },
+  primaryButton: {
+    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderRadius: 8,
-    backgroundColor: '#222222',
+    paddingHorizontal: 32,
+    paddingVertical: 14,
+    borderRadius: 10,
+    backgroundColor: '#4A90D9',
     overflow: 'hidden',
+    minWidth: 200,
+    textAlign: 'center',
   },
+  secondaryButton: {
+    color: '#AAAAAA',
+    fontSize: 14,
+    fontWeight: '500',
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 8,
+    backgroundColor: '#333333',
+    overflow: 'hidden',
+    minWidth: 160,
+    textAlign: 'center',
+  },
+  hint: { color: '#555555', fontSize: 12, textAlign: 'center', lineHeight: 18 },
 });
 
 export function SlideshowScreen({ onOpenSettings }: SlideshowScreenProps) {
   useKeepAwake();
 
   const settings = useSettingsStore((s) => s.settings);
+  const setPlaylist = usePlaylistStore((s) => s.setMediaItems);
 
   const { loading, error, permissionStatus, scan } = useMediaScanner(
     settings.playlistCount,
@@ -126,7 +179,9 @@ export function SlideshowScreen({ onOpenSettings }: SlideshowScreenProps) {
   }, [lock, settings.displayAngle]);
 
   useEffect(() => {
-    scan();
+    if (Platform.OS !== 'web') {
+      scan();
+    }
   }, [scan]);
 
   useEffect(() => {
@@ -137,6 +192,14 @@ export function SlideshowScreen({ onOpenSettings }: SlideshowScreenProps) {
       slideshow.stop();
     };
   }, [loading, error, mediaItems.length]);
+
+  const handleWebFilesSelected = useCallback(
+    (items: MediaItem[]) => {
+      const limited = items.slice(0, settings.playlistCount);
+      setPlaylist(limited);
+    },
+    [settings.playlistCount, setPlaylist],
+  );
 
   const handleScreenPress = useCallback(() => {
     floatingRef.current?.show();
@@ -171,8 +234,14 @@ export function SlideshowScreen({ onOpenSettings }: SlideshowScreenProps) {
 
   const currentItem = mediaItems[currentIndex] ?? null;
 
-  if (Platform.OS === 'web' && permissionStatus === 'web') {
-    return <WebWelcomeScreen onOpenSettings={onOpenSettings} />;
+  // Web: 未选择文件时显示文件选择界面
+  if (Platform.OS === 'web' && mediaItems.length === 0) {
+    return (
+      <WebFileSelectScreen
+        onOpenSettings={onOpenSettings}
+        onFilesSelected={handleWebFilesSelected}
+      />
+    );
   }
 
   if (loading) {
@@ -193,14 +262,14 @@ export function SlideshowScreen({ onOpenSettings }: SlideshowScreenProps) {
   if (error || mediaItems.length === 0) {
     return (
       <EmptyState
-        title={permissionStatus === 'web' ? 'Web 预览模式' : '相册为空'}
-        description={
-          permissionStatus === 'web'
-            ? '此 Web 端仅用于 UI 预览，请在 Android 设备上获得完整体验'
-            : '请添加照片后重试'
+        title="相册为空"
+        description="请添加照片后重试"
+        buttonLabel="重试"
+        onButtonPress={
+          Platform.OS === 'web'
+            ? undefined
+            : scan
         }
-        buttonLabel={permissionStatus === 'web' ? undefined : '重试'}
-        onButtonPress={permissionStatus === 'web' ? undefined : scan}
       />
     );
   }
