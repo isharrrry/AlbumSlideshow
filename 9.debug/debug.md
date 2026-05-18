@@ -1,20 +1,6 @@
 Bug 描述：\[
 
-<br />
-
-点击创建任务按钮时出现前端错误
-
-\_plugin-vue\_export-helper-DwwxwEtv.js:1 POST <http://localhost:9000/api/tasks> 400 (Bad Request)
-request @ \_plugin-vue\_export-helper-DwwxwEtv.js:1
-post @ \_plugin-vue\_export-helper-DwwxwEtv.js:1
-createTask @ tasks-snvAfqb3.js:1
-c @ tasks-snvAfqb3.js:1
-r @ index-DDeMaCGx.js:2
-q @ TaskBoardView-DCXsbLhp.js:1
-(匿名) @ index-DDeMaCGx.js:2
-un @ \_plugin-vue\_export-helper-DwwxwEtv.js:1
-z @ \_plugin-vue\_export-helper-DwwxwEtv.js:1
-n @ index-DDeMaCGx.js:2
+设置页面不应该大量滑动设置数值，应该是可以输入的数值，并且不含单位部分
 
 ]
 
@@ -64,17 +50,16 @@ n @ index-DDeMaCGx.js:2
 
 自检：
 
-- [x] 已核对 spec/plan/tasks 一致性
-- [x] 已先写失败测试
-- [x] 已覆盖 Bug Path
-- [x] 已覆盖边界/异常路径
-- [x] 已最小改动
-- [x] 未做无关重构
-- [x] 若需文档更新，已显式指出
+- [X] 已核对 spec/plan/tasks 一致性
+- [X] 已先写失败测试
+- [X] 已覆盖 Bug Path
+- [X] 已覆盖边界/异常路径
+- [X] 已最小改动
+- [X] 未做无关重构
+- [X] 若需文档更新，已显式指出
 
 ## 6. 状态
 
 - \[已完成 / 触发熔断需澄清 / 部分完成]
 - 建议后续任务
 - 需同步更新文档：spec / plan / tasks / 无
-

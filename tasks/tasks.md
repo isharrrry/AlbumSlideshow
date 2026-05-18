@@ -395,6 +395,7 @@ Phase 3 可与 Phase 4 部分并行（设置中的基础项与动画可并行）
     - 状态：完整的 AppSettings（21 项）
     - Actions: `update(partial)`, `reset()`
     - persist middleware: key = 'app-settings', storage = AsyncStorage
+    - persist merge: 自定义 merge 确保 DEFAULT_SETTINGS 始终作为基线，防止存储数据缺失字段时出现 null/undefined
   - 输出：`src/stores/settingsStore.ts`
   - 依赖：T003, T008, T036
 
@@ -428,8 +429,8 @@ Phase 3 可与 Phase 4 部分并行（设置中的基础项与动画可并行）
 - [ ] **T041** `[Phase 3]` `[Size: M]` **实现：播放设置组（3 项）**
   - 动作：在 SettingsScreen 中添加：
     - 播放源文件夹：相册选择器（调用 MediaScanner.getAlbums）
-    - 播放数量 N：Slider（1-100，默认 20）
-    - 切换间隔：Slider（1-60 秒，默认 5）
+    - 播放数量 N：NumberInput（1-100，默认 20）
+    - 切换间隔：NumberInput（1-60 秒，默认 5）
   - 输出：`src/screens/SettingsScreen/index.tsx`（更新）
   - 依赖：T010, T037, T040
 
@@ -437,7 +438,7 @@ Phase 3 可与 Phase 4 部分并行（设置中的基础项与动画可并行）
   - 动作：在 SettingsScreen 中添加：
     - 时间格式：SegmentedControl（12h / 24h）
     - 时间对齐：SegmentedControl（上/中/下/左/右）
-    - 时间边距：Slider（0-100dp，默认 16）
+    - 时间边距：NumberInput（0-100dp，默认 16）
     - 时间字体：字体选择器（系统字体列表）
     - 是否全屏：Switch（默认开）
   - 输出：`src/screens/SettingsScreen/index.tsx`（更新）
@@ -453,7 +454,7 @@ Phase 3 可与 Phase 4 部分并行（设置中的基础项与动画可并行）
   - 动作：在 SettingsScreen 中添加：
     - 视频是否播放：Switch（默认开）
     - 视频是否播放声音：Switch（默认关）
-    - 视频音量：Slider（0-100%，默认 50）
+    - 视频音量：NumberInput（0-100%，默认 50）
     - 视频是否播放完再切换：Switch（默认开）
     - 异常是否切换：Switch（默认开）
   - 输出：`src/screens/SettingsScreen/index.tsx`（更新）
@@ -461,14 +462,14 @@ Phase 3 可与 Phase 4 部分并行（设置中的基础项与动画可并行）
 
 - [ ] **T045** `[Phase 3]` `[Size: M]` **实现：亮度设置组（4 项）**
   - 动作：在 SettingsScreen 中添加：
-    - 日间屏幕亮度：SegmentedControl（自动 / 指定比例）+ Slider（指定时显示）
-    - 夜间屏幕亮度：SegmentedControl（自动 / 指定比例）+ Slider（指定时显示）
+    - 日间屏幕亮度：SegmentedControl（自动 / 指定比例）+ NumberInput（指定时显示）
+    - 夜间屏幕亮度：SegmentedControl（自动 / 指定比例）+ NumberInput（指定时显示）
   - 输出：`src/screens/SettingsScreen/index.tsx`（更新）
   - 依赖：T037, T040
 
 - [ ] **T046** `[Phase 3]` `[Size: S]` **实现：边框设置组（3 项）**
   - 动作：在 SettingsScreen 中添加：
-    - 全屏边框宽度：Slider（0-50dp，默认 2）
+    - 全屏边框宽度：NumberInput（0-50dp，默认 2）
     - 边框颜色：TextInput（多行，每行 `小时:颜色`）
     - 重置为默认按钮
   - 输出：`src/screens/SettingsScreen/index.tsx`（更新）

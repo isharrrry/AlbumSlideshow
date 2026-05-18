@@ -38,6 +38,12 @@ export enum BrightnessMode {
   Manual = 'manual',
 }
 
+export enum TransitionStyle {
+  CrossFade = 'crossFade',
+  Slide = 'slide',
+  None = 'none',
+}
+
 export interface AppSettings {
   playlistSourceAlbumId: string | null;
   playlistCount: number;
@@ -45,10 +51,12 @@ export interface AppSettings {
   timeAlignment: TimeAlignment;
   timeMargin: number;
   timeFont: string;
+  timeFontSize: number;
   displayAngle: DisplayAngle;
   fullscreen: boolean;
   switchInterval: number;
   animationStyle: AnimationStyle;
+  transitionStyle: TransitionStyle;
   blackBorderMode: BlackBorderMode;
   videoPlay: boolean;
   videoMuted: boolean;
@@ -59,6 +67,8 @@ export interface AppSettings {
   dayBrightnessValue: number;
   nightBrightnessMode: BrightnessMode;
   nightBrightnessValue: number;
+  nightStartHour: number;
+  nightEndHour: number;
   borderWidth: number;
   borderColorConfig: string;
 }
@@ -70,10 +80,12 @@ export const DEFAULT_SETTINGS: AppSettings = {
   timeAlignment: TimeAlignment.Middle,
   timeMargin: 16,
   timeFont: 'System',
+  timeFontSize: 80,
   displayAngle: DisplayAngle.Auto,
   fullscreen: true,
   switchInterval: 5,
   animationStyle: AnimationStyle.Random,
+  transitionStyle: TransitionStyle.CrossFade,
   blackBorderMode: BlackBorderMode.Cover,
   videoPlay: true,
   videoMuted: true,
@@ -84,6 +96,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   dayBrightnessValue: 50,
   nightBrightnessMode: BrightnessMode.Auto,
   nightBrightnessValue: 30,
+  nightStartHour: 20,
+  nightEndHour: 6,
   borderWidth: 2,
   borderColorConfig: '0:#ffffff',
 };

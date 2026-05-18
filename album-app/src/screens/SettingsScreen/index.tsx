@@ -16,15 +16,15 @@ import {
   BlackBorderMode,
   AnimationStyle,
   BrightnessMode,
+  TransitionStyle,
 } from '../../types/settings';
 
-function SliderControl({
+function NumberInput({
   label,
   value,
   min,
   max,
   step = 1,
-  displayValue,
   onChange,
 }: {
   label: string;
@@ -32,13 +32,37 @@ function SliderControl({
   min: number;
   max: number;
   step?: number;
-  displayValue?: string;
   onChange: (v: number) => void;
 }) {
+  const [text, setText] = useState(String(value));
+
+  useEffect(() => {
+    setText(String(value));
+  }, [value]);
+
+  const handleBlur = () => {
+    const parsed = Number(text);
+    if (isNaN(parsed)) {
+      setText(String(value));
+      return;
+    }
+    const clamped = Math.max(min, Math.min(max, parsed));
+    const stepped = Math.round(clamped / step) * step;
+    onChange(stepped);
+    setText(String(stepped));
+  };
+
   return (
     <View style={styles.row}>
       <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{displayValue ?? String(value)}</Text>
+      <TextInput
+        style={styles.numberInput}
+        keyboardType="numeric"
+        value={text}
+        onChangeText={setText}
+        onBlur={handleBlur}
+        selectTextOnFocus
+      />
     </View>
   );
 }
@@ -115,10 +139,6 @@ export function SettingsScreen() {
     ...albums.map((a) => ({ label: a.title, value: a.id })),
   ];
 
-  const selectedAlbumLabel =
-    albumOptions.find((o) => o.value === settings.playlistSourceAlbumId)?.label ??
-    '全部相册';
-
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       {/*** 播放设置 ***/}
@@ -144,14 +164,63 @@ export function SettingsScreen() {
         ))}
       </View>
 
-      <View style={styles.row}>
-        <Text style={styles.label}>播放数量 N</Text>
-        <Text style={styles.value}>{settings.playlistCount}</Text>
-      </View>
-      <View style={styles.row}>
-        <Text style={styles.label}>切换间隔（秒）</Text>
-        <Text style={styles.value}>{settings.switchInterval}</Text>
-      </View>
+      <NumberInput
+        label="播放数量 N"
+        value={settings.playlistCount}
+        min={1}
+        max={100}
+        onChange={(v) => update({ playlistCount: v })}
+      />
+
+      <NumberInput
+        label="切换间隔（秒）"
+        value={settings.switchInterval}
+        min={1}
+        max={60}
+        onChange={(v) => update({ switchInterval: v })}
+      />
+
+      <View style={{ height: GROUP_GAP }} />
+
+      {/*** 显示效果 ***/}
+      <Text style={styles.groupTitle}>显示效果</Text>
+
+      <SegmentedControl
+        label="动态风格"
+        options={[
+          { label: '随机', value: AnimationStyle.Random },
+          { label: '小渐大', value: AnimationStyle.SmallToBig },
+          { label: '大渐小', value: AnimationStyle.BigToSmall },
+          { label: '左到右', value: AnimationStyle.LeftToRight },
+          { label: '右到左', value: AnimationStyle.RightToLeft },
+          { label: 'Z流动', value: AnimationStyle.ZFlow },
+        ]}
+        value={settings.animationStyle}
+        onChange={(v) => update({ animationStyle: v })}
+      />
+
+      <SegmentedControl
+        label="切换风格"
+        options={[
+          { label: '交叉淡化', value: TransitionStyle.CrossFade },
+          { label: '滑动', value: TransitionStyle.Slide },
+          { label: '无', value: TransitionStyle.None },
+        ]}
+        value={settings.transitionStyle}
+        onChange={(v) => update({ transitionStyle: v })}
+      />
+
+      <SegmentedControl
+        label="黑边处理"
+        options={[
+          { label: '自动铺满', value: BlackBorderMode.Cover },
+          { label: '不铺满', value: BlackBorderMode.Contain },
+          { label: '宽铺满', value: BlackBorderMode.WidthFill },
+          { label: '高铺满', value: BlackBorderMode.HeightFill },
+        ]}
+        value={settings.blackBorderMode}
+        onChange={(v) => update({ blackBorderMode: v })}
+      />
 
       <View style={{ height: GROUP_GAP }} />
 
@@ -181,15 +250,22 @@ export function SettingsScreen() {
         onChange={(v) => update({ timeAlignment: v })}
       />
 
-      <View style={styles.row}>
-        <Text style={styles.label}>时间边距</Text>
-        <Text style={styles.value}>{settings.timeMargin}dp</Text>
-      </View>
+      <NumberInput
+        label="时间边距"
+        value={settings.timeMargin}
+        min={0}
+        max={100}
+        onChange={(v) => update({ timeMargin: v })}
+      />
 
-      <View style={styles.row}>
-        <Text style={styles.label}>时间字体</Text>
-        <Text style={styles.value}>{settings.timeFont}</Text>
-      </View>
+      <NumberInput
+        label="时间字体大小"
+        value={settings.timeFontSize}
+        min={12}
+        max={200}
+        step={2}
+        onChange={(v) => update({ timeFontSize: v })}
+      />
 
       <SwitchControl
         label="是否全屏"
@@ -230,10 +306,13 @@ export function SettingsScreen() {
         onChange={(v) => update({ videoMuted: !v })}
       />
 
-      <View style={styles.row}>
-        <Text style={styles.label}>视频音量</Text>
-        <Text style={styles.value}>{settings.videoVolume}%</Text>
-      </View>
+      <NumberInput
+        label="视频音量"
+        value={settings.videoVolume}
+        min={0}
+        max={100}
+        onChange={(v) => update({ videoVolume: v })}
+      />
 
       <SwitchControl
         label="视频播放完再切换"
@@ -262,10 +341,13 @@ export function SettingsScreen() {
         onChange={(v) => update({ dayBrightnessMode: v })}
       />
       {settings.dayBrightnessMode === BrightnessMode.Manual && (
-        <View style={styles.row}>
-          <Text style={styles.label}>日间亮度值</Text>
-          <Text style={styles.value}>{settings.dayBrightnessValue}%</Text>
-        </View>
+        <NumberInput
+          label="日间亮度值"
+          value={settings.dayBrightnessValue}
+          min={0}
+          max={100}
+          onChange={(v) => update({ dayBrightnessValue: v })}
+        />
       )}
 
       <SegmentedControl
@@ -278,21 +360,43 @@ export function SettingsScreen() {
         onChange={(v) => update({ nightBrightnessMode: v })}
       />
       {settings.nightBrightnessMode === BrightnessMode.Manual && (
-        <View style={styles.row}>
-          <Text style={styles.label}>夜间亮度值</Text>
-          <Text style={styles.value}>{settings.nightBrightnessValue}%</Text>
-        </View>
+        <NumberInput
+          label="夜间亮度值"
+          value={settings.nightBrightnessValue}
+          min={0}
+          max={100}
+          onChange={(v) => update({ nightBrightnessValue: v })}
+        />
       )}
+
+      <NumberInput
+        label="夜间开始时间"
+        value={settings.nightStartHour}
+        min={0}
+        max={23}
+        onChange={(v) => update({ nightStartHour: v })}
+      />
+
+      <NumberInput
+        label="夜间结束时间"
+        value={settings.nightEndHour}
+        min={0}
+        max={23}
+        onChange={(v) => update({ nightEndHour: v })}
+      />
 
       <View style={{ height: GROUP_GAP }} />
 
       {/*** 边框设置 ***/}
       <Text style={styles.groupTitle}>边框设置</Text>
 
-      <View style={styles.row}>
-        <Text style={styles.label}>全屏边框宽度</Text>
-        <Text style={styles.value}>{settings.borderWidth}dp</Text>
-      </View>
+      <NumberInput
+        label="全屏边框宽度"
+        value={settings.borderWidth}
+        min={0}
+        max={50}
+        onChange={(v) => update({ borderWidth: v })}
+      />
 
       <View style={styles.row}>
         <Text style={styles.label}>边框颜色配置</Text>
@@ -345,10 +449,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     flex: 1,
   },
-  value: {
-    color: '#888888',
-    fontSize: 14,
-  },
   segmentedContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -367,6 +467,16 @@ const styles = StyleSheet.create({
   segmentActive: {
     color: '#FFFFFF',
     backgroundColor: '#4A90D9',
+  },
+  numberInput: {
+    color: '#FFFFFF',
+    backgroundColor: '#222222',
+    borderRadius: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    fontSize: 14,
+    minWidth: 60,
+    textAlign: 'right',
   },
   textInput: {
     color: '#FFFFFF',

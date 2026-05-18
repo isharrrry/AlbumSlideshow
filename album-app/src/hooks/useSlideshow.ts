@@ -99,11 +99,19 @@ export function useSlideshow(options: UseSlideshowOptions): UseSlideshowResult {
   }, [next, scheduleNext]);
 
   useEffect(() => {
-    if (currentItem?.type === 'video' && waitForVideoFinish && stateRef.current === 'PLAYING') {
+    if (stateRef.current !== 'PLAYING') return;
+    if (mediaItems.length === 0) return;
+
+    const isVideo = currentItem?.type === 'video';
+    if (isVideo && waitForVideoFinish) {
       clearTimer();
       setIsVideoWaiting(true);
+      return;
     }
-  }, [currentIndex, currentItem?.type, waitForVideoFinish, clearTimer]);
+
+    setIsVideoWaiting(false);
+    scheduleNext();
+  }, [currentIndex, currentItem?.type, waitForVideoFinish, clearTimer, scheduleNext, mediaItems.length]);
 
   useEffect(() => {
     return () => clearTimer();

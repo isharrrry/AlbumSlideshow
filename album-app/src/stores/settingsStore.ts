@@ -4,12 +4,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   AppSettings,
   DEFAULT_SETTINGS,
-  TimeFormat,
-  TimeAlignment,
-  DisplayAngle,
-  BlackBorderMode,
-  AnimationStyle,
-  BrightnessMode,
 } from '../types/settings';
 
 interface SettingsState {
@@ -31,6 +25,14 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: 'app-settings',
       storage: createJSONStorage(() => AsyncStorage),
+      merge: (persistedState: unknown, currentState: SettingsState) => ({
+        ...currentState,
+        ...(persistedState as Record<string, unknown>),
+        settings: {
+          ...DEFAULT_SETTINGS,
+          ...((persistedState as Record<string, unknown>)?.settings as Partial<AppSettings>),
+        },
+      }),
     },
   ),
 );

@@ -300,6 +300,7 @@ export function SlideshowScreen({ onOpenSettings }: SlideshowScreenProps) {
         alignment={settings.timeAlignment}
         margin={settings.timeMargin}
         fontFamily={settings.timeFont}
+        fontSize={settings.timeFontSize}
       />
       <BorderOverlay
         borderWidth={settings.borderWidth}
